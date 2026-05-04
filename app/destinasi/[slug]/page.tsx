@@ -29,6 +29,7 @@ interface DestinationDetail {
     mobile_image_url: string;
     category: string;
     location: string;
+    maps_link?: string;
     created_at: string;
 }
 
