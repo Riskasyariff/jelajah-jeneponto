@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Trash2, ExternalLink, ImagePlus, Loader2, MapPin } from "lucide-react";
+import { Plus, Trash2, ExternalLink, ImagePlus, Loader2, MapPin, Heart } from "lucide-react";
 import AdminSidebar from "@/components/ui/sidebar-with-submenu";
 import Link from "next/link";
 
@@ -41,6 +41,7 @@ interface Destination {
     image_url: string;
     category: string;
     location: string;
+    is_favorite: boolean;
     created_at: string;
 }
 
@@ -177,6 +178,23 @@ export default function AdminDestinasi() {
             }
         } catch {
             toast.error("Terjadi kesalahan jaringan.");
+        }
+    };
+
+    const handleToggleFavorite = async (slug: string) => {
+        try {
+            const res = await fetch(`${API_BASE}/api/destinations/${slug}/favorite`, {
+                method: "PATCH",
+            });
+            const data = await res.json();
+            if (res.ok) {
+                toast.success(data.message || "Status favorit diperbarui.");
+                fetchDestinations();
+            } else {
+                toast.error(data.message || "Gagal memperbarui status favorit.");
+            }
+        } catch {
+            toast.error("Terjadi kesalahan jaringan saat memperbarui favorit.");
         }
     };
 
@@ -389,6 +407,15 @@ export default function AdminDestinasi() {
                                             {dest.created_at}
                                         </TableCell>
                                         <TableCell className="text-right space-x-2">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className={`border-pink-200 hover:bg-pink-50 hover:text-pink-600 transition-colors ${dest.is_favorite ? "text-pink-500 bg-pink-50" : "text-gray-400"}`}
+                                                onClick={() => handleToggleFavorite(dest.slug)}
+                                                title={dest.is_favorite ? "Hapus dari Favorit" : "Jadikan Favorit"}
+                                            >
+                                                <Heart className="w-4 h-4" fill={dest.is_favorite ? "currentColor" : "none"} />
+                                            </Button>
                                             <Link href={`/admin/destinasi/${dest.slug}`}>
                                                 <Button
                                                     variant="outline"

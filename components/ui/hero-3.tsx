@@ -3,6 +3,8 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { LiquidButton } from "@/components/ui/liquid-glass-button";
 
 // Props interface for the component
 interface AnimatedMarqueeHeroProps {
@@ -14,16 +16,7 @@ interface AnimatedMarqueeHeroProps {
     className?: string;
 }
 
-// Reusable Button component styled like in the image
-const ActionButton = ({ children }: { children: React.ReactNode }) => (
-    <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="mt-8 px-8 py-3 rounded-full bg-red-500 text-white font-semibold shadow-lg transition-colors hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-75"
-    >
-        {children}
-    </motion.button>
-);
+
 
 // The main hero component
 export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
@@ -34,6 +27,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
     images,
     className,
 }) => {
+    const router = require("next/navigation").useRouter();
     // Animation variants for the text content
     const FADE_IN_ANIMATION_VARIANTS = {
         hidden: { opacity: 0, y: 10 },
@@ -110,8 +104,11 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
                     animate="show"
                     variants={FADE_IN_ANIMATION_VARIANTS}
                     transition={{ delay: 0.6 }}
+                    className="mt-8"
                 >
-                    <ActionButton>{ctaText}</ActionButton>
+                    <LiquidButton className="text-white" onClick={() => router.push("/destinasi")}>
+                        {ctaText}
+                    </LiquidButton>
                 </motion.div>
             </div>
 

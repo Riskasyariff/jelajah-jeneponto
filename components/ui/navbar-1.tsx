@@ -6,10 +6,11 @@ import { motion, AnimatePresence } from "motion/react"
 import { Menu, X, Compass } from "lucide-react"
 
 const navLinks = [
+    { label: "Home", href: "/" },
     { label: "Destinasi", href: "/#destinasi" },
     { label: "Sejarah", href: "/#sejarah" },
     { label: "Budaya", href: "/#budaya" },
-    { label: "Jelajahi", href: "/#cta" },
+    
 ]
 
 const Navbar1 = () => {
@@ -21,7 +22,7 @@ const Navbar1 = () => {
         <div className="fixed top-0 left-0 right-0 z-50 flex justify-center w-full py-4 px-4">
             <div className="flex items-center justify-between px-6 py-3 bg-white/90 backdrop-blur-md rounded-full shadow-lg w-full max-w-3xl relative z-10">
                 {/* Logo */}
-                <a href="/#hero" className="flex items-center gap-2">
+                <a href="/" className="flex items-center gap-2">
                     <motion.div
                         initial={{ scale: 0.8 }}
                         animate={{ scale: 1 }}

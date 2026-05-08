@@ -52,6 +52,10 @@ export interface EthicalHeroProps {
      * An array of feature objects to be displayed as cards.
      */
     features: Feature[];
+    /**
+     * Optional action rendered at the top right of the feature grid.
+     */
+    topRightAction?: React.ReactNode;
 }
 
 // --- Component ---
@@ -62,6 +66,7 @@ export function EthicalHero({
     ctaLabel,
     ctaHref,
     features,
+    topRightAction,
 }: EthicalHeroProps) {
     return (
         <motion.section
@@ -95,10 +100,20 @@ export function EthicalHero({
                 )}
             </div>
 
-            {/* 2. Feature Card Grid */}
+            {/* 2. Feature Card Grid Header */}
+            {topRightAction && (
+                <div className="mt-10 sm:mt-16 flex w-full justify-end px-2">
+                    {topRightAction}
+                </div>
+            )}
+
+            {/* 3. Feature Card Grid */}
             <motion.div
                 variants={STAGGER_CONTAINER_VARIANTS}
-                className="mt-16 grid grid-cols-1 gap-6 sm:mt-24 md:grid-cols-3"
+                className={cn(
+                    "grid grid-cols-1 gap-6 md:grid-cols-3",
+                    topRightAction ? "mt-4" : "mt-16 sm:mt-24"
+                )}
             >
                 {features.map((feature) => (
                     <motion.a

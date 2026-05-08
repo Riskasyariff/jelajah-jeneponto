@@ -65,17 +65,10 @@ export default function FeaturedDestinations() {
             try {
                 const res = await fetch(`${API_BASE}/api/destinations`);
                 const data = await res.json();
-                if (res.ok && data.data && data.data.length > 0) {
-                    // Map API response to Destination format
-                    const mapped = data.data.slice(0, 3).map((d: {
-                        id: number;
-                        name: string;
-                        slug: string;
-                        description: string;
-                        image_url: string;
-                        category: string;
-                        location: string;
-                    }) => ({
+                if (res.ok && data.data) {
+                    const favorites = data.data.filter((d: any) => d.is_favorite);
+                    // Hanya tampilkan yang difavoritkan
+                    const mapped = favorites.slice(0, 3).map((d: any) => ({
                         id: d.id,
                         name: d.name,
                         slug: d.slug,
@@ -86,7 +79,7 @@ export default function FeaturedDestinations() {
                     }));
                     setDestinations(mapped);
                 }
-                // Jika kosong, tetap gunakan fallback
+                // Jika kosong/tidak ada favorit, tetap gunakan fallback
             } catch {
                 // Jika API gagal, tetap gunakan fallback
             }
@@ -116,25 +109,20 @@ export default function FeaturedDestinations() {
                     imageUrl: dest.image,
                     href: `/destinasi/${dest.slug}`
                 }))}
+                topRightAction={
+                    <Link href="/destinasi">
+                        <Button
+                            variant="ghost"
+                            className="text-jeneponto-emerald hover:text-jeneponto-black hover:bg-jeneponto-emerald/10 px-4 flex items-center gap-2"
+                        >
+                            Lihat Semua Destinasi
+                            <ArrowRight className="w-4 h-4" />
+                        </Button>
+                    </Link>
+                }
             />
 
-            {/* Lihat Semua Destinasi Button */}
-            <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
-                className="flex justify-center -mt-6 pb-16"
-            >
-                <Link href="/destinasi">
-                    <Button
-                        size="lg"
-                        className="bg-jeneponto-emerald hover:bg-jeneponto-emerald/90 text-white rounded-full px-8 shadow-lg hover:shadow-xl transition-all duration-300"
-                    >
-                        Lihat Semua Destinasi
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                </Link>
-            </motion.div>
+
         </div>
     );
 }

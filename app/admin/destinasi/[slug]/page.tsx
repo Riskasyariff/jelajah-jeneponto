@@ -39,12 +39,10 @@ interface DestinationDetail {
     created_at: string;
 }
 
-// Mock: Galeri admin (nanti dari API)
-const MOCK_ADMIN_GALLERY = [
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
-    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&h=300&fit=crop",
-    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=400&h=300&fit=crop",
-];
+interface GalleryImage {
+    id: number;
+    url: string;
+}
 
 // Mock: Testimoni pending
 const MOCK_PENDING_TESTIMONIALS = [
@@ -161,19 +159,27 @@ export default function AdminDestinasiDetail() {
     // Mock state for review panels
     const [pendingTestimonials, setPendingTestimonials] = useState<typeof MOCK_PENDING_TESTIMONIALS>([]);
     const [pendingPhotos, setPendingPhotos] = useState<typeof MOCK_PENDING_PHOTOS>([]);
-    const [adminGallery, setAdminGallery] = useState<string[]>([]);
+    const [adminGallery, setAdminGallery] = useState<GalleryImage[]>([]);
     const [approvedTestimonials, setApprovedTestimonials] = useState<typeof MOCK_APPROVED_TESTIMONIALS>([]);
     const [isMockLoaded, setIsMockLoaded] = useState(false);
 
+    const fetchGallery = useCallback(async () => {
+        try {
+            const res = await fetch(`${API_BASE}/api/destinations/${slug}/images`);
+            const data = await res.json();
+            if (res.ok && data.data) {
+                setAdminGallery(data.data);
+            }
+        } catch {
+            console.error("Gagal memuat galeri.");
+        }
+    }, [slug]);
+
     useEffect(() => {
         if (!slug) return;
-        const savedGallery = localStorage.getItem(`gallery_${slug}`);
         const savedTestimonials = localStorage.getItem(`testimonials_${slug}`);
         const savedApproved = localStorage.getItem(`approved_testimonials_${slug}`);
         const savedPhotos = localStorage.getItem(`photos_${slug}`);
-
-        if (savedGallery) setAdminGallery(JSON.parse(savedGallery));
-        else setAdminGallery(MOCK_ADMIN_GALLERY);
 
         if (savedTestimonials) setPendingTestimonials(JSON.parse(savedTestimonials));
         else setPendingTestimonials(MOCK_PENDING_TESTIMONIALS);
@@ -184,17 +190,17 @@ export default function AdminDestinasiDetail() {
         if (savedPhotos) setPendingPhotos(JSON.parse(savedPhotos));
         else setPendingPhotos(MOCK_PENDING_PHOTOS);
         
+        fetchGallery();
         setIsMockLoaded(true);
-    }, [slug]);
+    }, [slug, fetchGallery]);
 
     useEffect(() => {
         if (isMockLoaded && slug) {
-            localStorage.setItem(`gallery_${slug}`, JSON.stringify(adminGallery));
             localStorage.setItem(`testimonials_${slug}`, JSON.stringify(pendingTestimonials));
             localStorage.setItem(`approved_testimonials_${slug}`, JSON.stringify(approvedTestimonials));
             localStorage.setItem(`photos_${slug}`, JSON.stringify(pendingPhotos));
         }
-    }, [adminGallery, pendingTestimonials, approvedTestimonials, pendingPhotos, isMockLoaded, slug]);
+    }, [pendingTestimonials, approvedTestimonials, pendingPhotos, isMockLoaded, slug]);
 
     useEffect(() => {
         const token = localStorage.getItem("admin_token");
@@ -335,7 +341,7 @@ export default function AdminDestinasiDetail() {
     const handleApprovePhoto = (id: number) => {
         const photo = pendingPhotos.find((p) => p.id === id);
         if (photo) {
-            setAdminGallery((prev) => [...prev, photo.url]);
+            setAdminGallery((prev) => [...prev, { id: photo.id, url: photo.url }]);
         }
         setPendingPhotos((prev) => prev.filter((p) => p.id !== id));
         toast.success("Foto disetujui dan ditambahkan ke galeri.");
@@ -346,18 +352,45 @@ export default function AdminDestinasiDetail() {
         toast.error("Foto kontribusi ditolak.");
     };
 
-    const handleDeleteGalleryPhoto = (idx: number) => {
-        setAdminGallery((prev) => prev.filter((_, i) => i !== idx));
-        toast.success("Foto dihapus dari galeri.");
+    const handleDeleteGalleryPhoto = async (id: number) => {
+        if (!confirm("Hapus foto ini dari galeri?")) return;
+        try {
+            const res = await fetch(`${API_BASE}/api/gallery/${id}`, {
+                method: "DELETE",
+            });
+            if (res.ok) {
+                setAdminGallery((prev) => prev.filter((img) => img.id !== id));
+                toast.success("Foto dihapus dari galeri.");
+            } else {
+                toast.error("Gagal menghapus foto.");
+            }
+        } catch {
+            toast.error("Terjadi kesalahan jaringan.");
+        }
     };
 
-    const handleGalleryUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        // Mock: tambah URL preview
-        const url = URL.createObjectURL(file);
-        setAdminGallery((prev) => [...prev, url]);
-        toast.success("Foto berhasil ditambahkan ke galeri.");
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch(`${API_BASE}/api/destinations/${slug}/images`, {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
+            if (res.ok && data.data) {
+                setAdminGallery((prev) => [...prev, data.data]);
+                toast.success("Foto berhasil ditambahkan ke galeri.");
+            } else {
+                toast.error(data.message || "Gagal mengupload foto.");
+            }
+        } catch {
+            toast.error("Terjadi kesalahan jaringan.");
+        }
     };
 
     if (isLoading) {
@@ -556,11 +589,11 @@ export default function AdminDestinasiDetail() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                {adminGallery.map((url, idx) => (
-                                    <div key={idx} className="relative group overflow-hidden rounded-xl">
-                                        <img src={url} alt={`Gallery ${idx + 1}`} className="w-full aspect-square object-cover" />
+                                {adminGallery.map((img) => (
+                                    <div key={img.id} className="relative group overflow-hidden rounded-xl">
+                                        <img src={img.url} alt={`Gallery ${img.id}`} className="w-full aspect-square object-cover" />
                                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                                            <Button variant="outline" size="sm" className="bg-white/90 border-0 text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => handleDeleteGalleryPhoto(idx)}>
+                                            <Button variant="outline" size="sm" className="bg-white/90 border-0 text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => handleDeleteGalleryPhoto(img.id)}>
                                                 <Trash2 className="w-3.5 h-3.5 mr-1" />Hapus
                                             </Button>
                                         </div>

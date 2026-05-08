@@ -140,11 +140,7 @@ const AdminSidebar = ({ adminName, onLogout }: AdminSidebarProps) => {
             name: "Galeri Budaya",
             icon: <LayoutDashboard className="w-5 h-5" />,
         },
-        {
-            href: "/admin/dashboard",
-            name: "Galeri Sejarah",
-            icon: <Image className="w-5 h-5" />,
-        },
+       
         {
             href: "/admin/galeri",
             name: "Galeri Foto Hero Section",
@@ -153,13 +149,9 @@ const AdminSidebar = ({ adminName, onLogout }: AdminSidebarProps) => {
     ];
 
     const navsFooter: MenuItem[] = [
+        
         {
-            href: "#",
-            name: "Bantuan",
-            icon: <HelpCircle className="w-5 h-5" />,
-        },
-        {
-            href: "#",
+            href: "/admin/pengaturan",
             name: "Pengaturan",
             icon: <Settings className="w-5 h-5" />,
         },
@@ -287,14 +279,6 @@ const AdminSidebar = ({ adminName, onLogout }: AdminSidebarProps) => {
                                 <MapPin className="w-5 h-5 text-gray-500" />
                                 Manajemen Destinasi
                             </DynamicMenu>
-                        </li>
-
-                        {/* Filter Ulasan */}
-                        <li>
-                            <Menu items={nestedNav}>
-                                <MessageSquare className="w-5 h-5 text-gray-500" />
-                                Filter Ulasan
-                            </Menu>
                         </li>
                     </ul>
 

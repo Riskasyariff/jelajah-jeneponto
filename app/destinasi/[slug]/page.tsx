@@ -33,15 +33,10 @@ interface DestinationDetail {
     created_at: string;
 }
 
-// Mock gallery photos (nanti dari API)
-const MOCK_GALLERY = [
-    "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=600&h=400&fit=crop",
-    "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=600&h=400&fit=crop",
-];
+interface GalleryImage {
+    id: number;
+    url: string;
+}
 
 // Mock testimonials (nanti dari API — hanya yang approved)
 const MOCK_TESTIMONIALS = [
@@ -161,15 +156,12 @@ export default function DestinasiDetailPage() {
     const [cSubmitting, setCSubmitting] = useState(false);
 
     // Sync Data
-    const [gallery, setGallery] = useState<string[]>(MOCK_GALLERY);
+    const [gallery, setGallery] = useState<GalleryImage[]>([]);
     const [testimonials, setTestimonials] = useState<typeof MOCK_TESTIMONIALS>(MOCK_TESTIMONIALS);
 
     useEffect(() => {
         if (!slug) return;
         
-        const savedGallery = localStorage.getItem(`gallery_${slug}`);
-        if (savedGallery) setGallery(JSON.parse(savedGallery));
-
         const savedTestimonials = localStorage.getItem(`approved_testimonials_${slug}`);
         if (savedTestimonials) setTestimonials(JSON.parse(savedTestimonials));
     }, [slug]);
@@ -177,12 +169,20 @@ export default function DestinasiDetailPage() {
     useEffect(() => {
         const fetchDetail = async () => {
             try {
+                // Fetch destination detail
                 const res = await fetch(`${API_BASE}/api/destinations/${slug}`);
                 const data = await res.json();
                 if (res.ok && data.data) {
                     setDestination(data.data);
                 } else {
                     setNotFound(true);
+                }
+
+                // Fetch gallery images
+                const galleryRes = await fetch(`${API_BASE}/api/destinations/${slug}/images`);
+                const galleryData = await galleryRes.json();
+                if (galleryRes.ok && galleryData.data) {
+                    setGallery(galleryData.data);
                 }
             } catch {
                 setNotFound(true);
@@ -322,6 +322,7 @@ export default function DestinasiDetailPage() {
                     category={destination.category}
                     location={destination.location}
                     backgroundImage={heroDesktop}
+                    mobileBackgroundImage={heroMobile}
                     mapsLink={destination.maps_link}
                 />
 
@@ -393,24 +394,28 @@ export default function DestinasiDetailPage() {
                                 <Camera className="w-6 h-6 text-jeneponto-emerald" />
                                 Galeri Dokumentasi
                             </h2>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                {gallery.map((src, idx) => (
-                                    <motion.div
-                                        key={idx}
-                                        className="group relative overflow-hidden rounded-xl cursor-pointer"
-                                        whileHover={{ scale: 1.02 }}
-                                        transition={{ duration: 0.2 }}
-                                        onClick={() => setLightboxSrc(src)}
-                                    >
-                                        <img
-                                            src={src}
-                                            alt={`Dokumentasi ${destination.name} ${idx + 1}`}
-                                            className="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105"
-                                        />
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
-                                    </motion.div>
-                                ))}
-                            </div>
+                            {gallery.length === 0 ? (
+                                <p className="text-muted-foreground italic">Belum ada foto galeri.</p>
+                            ) : (
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    {gallery.map((img) => (
+                                        <motion.div
+                                            key={img.id}
+                                            className="group relative overflow-hidden rounded-xl cursor-pointer"
+                                            whileHover={{ scale: 1.02 }}
+                                            transition={{ duration: 0.2 }}
+                                            onClick={() => setLightboxSrc(img.url)}
+                                        >
+                                            <img
+                                                src={img.url}
+                                                alt={`Dokumentasi ${destination.name}`}
+                                                className="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105"
+                                            />
+                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                                        </motion.div>
+                                    ))}
+                                </div>
+                            )}
                         </motion.div>
                     </section>
 
